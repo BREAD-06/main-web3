@@ -36,11 +36,22 @@ function loadStats() {
     .slice(0, 3);
 
   // adaptive tips
+  // ✅ Dynamic tips based on weakest skills
+  const focusArray = Object.keys(focus).map((skill) => {
+    const { attempts = 0, correct = 0 } = focus[skill];
+    const acc = attempts > 0 ? Math.round((correct / attempts) * 100) : 100;
+    return { skill, accuracy: acc };
+  }).sort((a, b) => a.accuracy - b.accuracy);
+
   const tips: string[] = [];
-  if (focus["Silent Letters"]) tips.push("Remember: letters like 'k' in 'knight' are silent.");
-  if (focus["Phonetics"]) tips.push("Focus on tricky sounds like /th/ and /ch/.");
-  if (focus["Word Endings"]) tips.push("Review endings like -tion, -sion.");
-  if (tips.length === 0) tips.push("Speak slowly and clearly, break words into syllables.");
+  focusArray.slice(0, 2).forEach((f) => {
+    if (f.skill === "Silent Letters") tips.push("Watch out for silent letters like 'k' in 'knight'.");
+    if (f.skill === "Phonetics") tips.push("Practice tricky sounds like /th/ and /ch/.");
+    if (f.skill === "Word Endings") tips.push("Review endings like -tion and -sion.");
+    if (f.skill === "General") tips.push("Read slowly and break words into syllables.");
+  });
+
+  if (tips.length === 0) tips.push("Great job! Keep practicing to improve even more.");
 
   return { accuracy, suggestions, tips };
 }

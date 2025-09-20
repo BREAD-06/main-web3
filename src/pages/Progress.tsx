@@ -32,10 +32,12 @@ function loadProgress() {
 function loadSkillsData() {
   const focus = JSON.parse(localStorage.getItem("plp_focus") || "{}");
   const colors = ["#7dd3fc", "#c084fc", "#34d399", "#fb7185", "#ffd166"];
+
   return Object.keys(focus).map((skill, i) => {
     const attempts = focus[skill].attempts || 0;
-    const mistakes = focus[skill].mistakes?.length || 0;
-    const accuracy = attempts > 0 ? Math.max(0, 100 - Math.round((mistakes / attempts) * 100)) : 100;
+    // ✅ use *unique mistakes per attempt* instead of raw list length
+    const mistakes = new Set(focus[skill].mistakes || []);
+    const accuracy = attempts > 0 ? Math.round(((attempts - mistakes.size) / attempts) * 100) : 100;
 
     return {
       skill,
@@ -45,6 +47,7 @@ function loadSkillsData() {
     };
   });
 }
+
 
 // 🔥 Load focus areas for table
 function loadFocusAreas() {
@@ -125,8 +128,7 @@ const Progress = () => {
   };
 
   return (
-   <div className="min-h-screen p-4 pb-24">
-
+    <div className="min-h-screen p-4">
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>
